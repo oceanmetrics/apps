@@ -85,28 +85,27 @@ server <- function(input, output, session) {
 
   # TODO: update proxymap if lyr changes
 
-  # get_lyr_key() -----
-  get_lyr_key <- reactive({
+  # get_lyr() -----
+  get_lyr <- reactive({
     req(input$sel_group, input$sel_season, input$sel_var)
-    
+
     d_lyrs |>
       filter(
         group  == input$sel_group,
         season == input$sel_season,
         type   == input$sel_var) |>
-      pull(key)
+      slice(1)
   })
-  
+
   # map ----
   output$map <- renderMapboxgl({
-  
+
     req(input$sel_group, input$sel_season, input$sel_var)
 
-    # input <- list(tgl_sphere = F, sel_lyr = "al_er_su_wr")
-    lyr_key <- get_lyr_key()
-    
-    d_lyr <- d_lyrs |>
-      filter(key == !!lyr_key)
+    d_lyr   <- get_lyr()
+    lyr_key <- d_lyr$key
+    # pmtiles field name: Ind_{type}_{season}_{group}_{field}
+    lyr_col <- glue("Ind_{d_lyr$type}_{d_lyr$season}_{d_lyr$group}_{d_lyr$field}")
 
     n_cols <- 11
     cols   <- rev(RColorBrewer::brewer.pal(n_cols, "Spectral"))
@@ -120,27 +119,27 @@ server <- function(input, output, session) {
       # projection = ifelse(input$tgl_sphere, "globe", "mercator")) |>
       projection = "globe") |>
       fit_bounds(c(-97.86628, 11.76369, -43.88875, 56.52494)) |>
-      add_vector_source(
+      add_pmtiles_source(
         id         = "vect_src",
-        url        = "https://api.marinesensitivity.org/tilejson?table=oceanmetrics.ds_indicators",
-        promoteId  = "id") |>
+        url        = "https://s3.us-east-1.amazonaws.com/oceanmetrics.io-public/indicators.pmtiles",
+        promote_id = "FID") |>
       add_fill_layer(
         id           = "vect_ply",
         source       = "vect_src",
-        source_layer = "oceanmetrics.ds_indicators",
+        source_layer = "indicators",
         fill_color = interpolate(
-          column = lyr_key,
+          column = lyr_col,
           values = brks,
           stops  = cols ),
         fill_opacity = 0.7,
         tooltip = number_format(
-          get_column(lyr_key), 
+          get_column(lyr_col),
           maximum_fraction_digits = 2 ),
         popup = concat(
           "layer key: ", lyr_key    , "<br>
-           feature id: ", get_column("id"), "<br>
+           feature id: ", get_column("FID"), "<br>
            value: ", number_format(
-             get_column(lyr_key), 
+             get_column(lyr_col),
              maximum_fraction_digits = 2 ) ),
         hover_options = list(
           fill_color   = "cyan",
