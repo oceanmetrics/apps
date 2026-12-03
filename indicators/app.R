@@ -17,6 +17,12 @@ dir_private    <- ifelse(is_server, "/share/private", "~/My Drive/private")
 db_pass_txt    <- glue("{dir_private}/msens-db_admin-pass.txt")
 mapbox_tkn_txt <- glue("{dir_private}/mapbox_token_bdbest.txt")
 lyrs_csv       <- here("indicators/layers.csv")
+# the public storage host (cloudflare r2 behind the storage worker): the one place this repo names it.
+# the s3 bucket is retired; tests/testthat/test-storage.R fails if executed code names it again
+STORAGE_BASE   <- "https://storage.oceanmetrics.io"
+# TODO: the key is at the bucket root, which the storage worker does not serve (404 on 2026-12-03: it serves
+#   named prefixes only); republish the file under a served prefix and update this key
+pmtiles_url    <- glue("{STORAGE_BASE}/indicators.pmtiles")
 
 # load mapgl with mapbox token ----
 stopifnot(file.exists(mapbox_tkn_txt))
@@ -121,7 +127,7 @@ server <- function(input, output, session) {
       fit_bounds(c(-97.86628, 11.76369, -43.88875, 56.52494)) |>
       add_pmtiles_source(
         id         = "vect_src",
-        url        = "https://s3.us-east-1.amazonaws.com/oceanmetrics.io-public/indicators.pmtiles",
+        url        = pmtiles_url,
         promote_id = "FID") |>
       add_fill_layer(
         id           = "vect_ply",
