@@ -20,9 +20,9 @@ lyrs_csv       <- here("indicators/layers.csv")
 # the public storage host (cloudflare r2 behind the storage worker): the one place this repo names it.
 # the s3 bucket is retired; tests/testthat/test-storage.R fails if executed code names it again
 STORAGE_BASE   <- "https://storage.oceanmetrics.io"
-# TODO: the key is at the bucket root, which the storage worker does not serve (404 on 2026-12-03: it serves
-#   named prefixes only); republish the file under a served prefix and update this key
-pmtiles_url    <- glue("{STORAGE_BASE}/indicators.pmtiles")
+# the file was at the bucket root on s3 until 2026-12; the storage worker serves named prefixes only, so it
+#   was copied to indicators/legacy/ (see the README.md in that folder)
+pmtiles_url    <- glue("{STORAGE_BASE}/indicators/legacy/indicators.pmtiles")
 
 # load mapgl with mapbox token ----
 stopifnot(file.exists(mapbox_tkn_txt))

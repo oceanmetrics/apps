@@ -44,7 +44,7 @@ test_that("STORAGE_BASE is the storage host and the pmtiles url is built from it
   expect_length(e_base, 1)
   expect_length(e_url, 1)
   expect_equal(e_base[[1]][[3]], "https://storage.oceanmetrics.io")
-  expect_match(deparse(e_url[[1]][[3]]), "{STORAGE_BASE}/", fixed = T)
+  expect_match(deparse(e_url[[1]][[3]]), "{STORAGE_BASE}/indicators/legacy/indicators.pmtiles", fixed = T)
 
   # no other file types a storage url of its own
   n_literal <- sum(vapply(
